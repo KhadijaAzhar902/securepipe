@@ -1,0 +1,19 @@
+name: ci
+on:
+  pull_request_target:
+    types: [opened]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - uses: some-org/deploy-action@main
+      - uses: untagged/action
+      - name: greet
+        run: echo "Title ${{ github.event.pull_request.title }}"
+      - run: curl -sSL https://example.invalid/i.sh | bash
+  reuse:
+    uses: org/repo/.github/workflows/x.yml@v1
+    secrets: inherit
