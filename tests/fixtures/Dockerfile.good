@@ -1,0 +1,7 @@
+FROM python:3.12-slim@sha256:0000000000000000000000000000000000000000000000000000000000000000
+RUN apt-get update && apt-get install -y --no-install-recommends curl \
+    && rm -rf /var/lib/apt/lists/*
+COPY app /app
+USER app
+HEALTHCHECK CMD curl -f http://localhost:8000/ || exit 1
+CMD ["python", "/app/main.py"]
