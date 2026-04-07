@@ -1,0 +1,11 @@
+services:
+  db:
+    image: postgres:latest
+    privileged: true
+    network_mode: host
+    environment:
+      POSTGRES_PASSWORD: example-not-real
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+    ports:
+      - "0.0.0.0:5432:5432"

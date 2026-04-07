@@ -1,0 +1,16 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata: {name: web}
+spec:
+  template:
+    spec:
+      hostNetwork: true
+      volumes:
+        - name: host
+          hostPath: {path: /}
+      containers:
+        - name: app
+          image: nginx
+          securityContext:
+            privileged: true
+            capabilities: {add: [SYS_ADMIN]}
