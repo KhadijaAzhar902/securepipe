@@ -5,7 +5,7 @@ __pycache__/
 .ruff_cache/
 *.db
 .env
-data/
+/data/
 *.egg-info/
 build/
 dist/
