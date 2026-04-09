@@ -1,0 +1,20 @@
+{
+  "_comment": "Synthetic demo advisories (SP-DEMO-*). They are NOT real CVEs; use osv_online or advisory_files for real data.",
+  "advisories": [
+    {"id": "SP-DEMO-0001", "ecosystem": "PyPI", "package": "demo-http-lib",
+     "summary": "Demo: request smuggling in demo-http-lib", "cvss": 9.1, "cwe": "CWE-444",
+     "ranges": [{"introduced": "0", "fixed": "2.4.0"}], "references": ["https://example.invalid/SP-DEMO-0001"]},
+    {"id": "SP-DEMO-0002", "ecosystem": "PyPI", "package": "demo-yaml-parser",
+     "summary": "Demo: unsafe deserialisation in demo-yaml-parser", "cvss": 7.8, "cwe": "CWE-502",
+     "ranges": [{"introduced": "1.0", "fixed": "1.9.2"}]},
+    {"id": "SP-DEMO-0003", "ecosystem": "PyPI", "package": "demo-template-engine",
+     "summary": "Demo: template injection", "cvss": 5.4, "cwe": "CWE-1336",
+     "ranges": [{"introduced": "0", "fixed": "3.1.0"}]},
+    {"id": "SP-DEMO-0004", "ecosystem": "npm", "package": "demo-left-pad-ng",
+     "summary": "Demo: ReDoS in demo-left-pad-ng", "cvss": 3.7, "cwe": "CWE-1333",
+     "ranges": [{"introduced": "0", "fixed": "1.3.1"}]},
+    {"id": "SP-DEMO-0005", "ecosystem": "npm", "package": "demo-express-like",
+     "summary": "Demo: prototype pollution in demo-express-like", "cvss": 9.8, "cwe": "CWE-1321",
+     "ranges": [{"introduced": "4.0.0", "fixed": "4.17.3"}]}
+  ]
+}
