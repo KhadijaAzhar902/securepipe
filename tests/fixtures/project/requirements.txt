@@ -1,0 +1,6 @@
+# demo fixture: packages and advisories are synthetic
+demo-http-lib==2.3.0
+demo_yaml_parser==1.5.0   # inline comment
+demo-template-engine>=3.0
+safe-package==1.0.0
+-r other.txt
