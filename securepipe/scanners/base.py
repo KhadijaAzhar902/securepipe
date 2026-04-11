@@ -62,13 +62,16 @@ def read_text(path: Path) -> str | None:
 
 def run_scanner(
     name: str, fn: Callable[[], Iterator[Finding]], examined: Callable[[], int]
-) -> ScannerRun:
+) -> tuple[ScannerRun, list[Finding]]:
+    """Run one scanner; a crash is recorded on the run instead of aborting the audit."""
     start = time.perf_counter()
     run = ScannerRun(name=name)
+    found: list[Finding] = []
     try:
-        run.findings = list(fn())
-    except Exception as exc:  # a failing scanner must not take down the whole audit
+        found = list(fn())
+    except Exception as exc:  # noqa: BLE001
         run.error = f"{type(exc).__name__}: {exc}"
+    run.findings = len(found)
     run.files_examined = examined()
     run.duration_s = round(time.perf_counter() - start, 4)
-    return run
+    return run, found
