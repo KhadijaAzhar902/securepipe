@@ -92,3 +92,45 @@ class ScannerRun(BaseModel):
     duration_s: float = 0.0
     error: str | None = None
     notes: list[str] = []
+
+
+class GateSummary(BaseModel):
+    passed: bool = True
+    reasons: list[str] = Field(default_factory=list)
+    threshold: str = "high"
+
+
+class Recommendation(BaseModel):
+    priority: int
+    title: str
+    detail: str
+    rule_ids: list[str] = Field(default_factory=list)
+    count: int = 1
+    impact: float = 0.0  # score points recovered if fixed
+
+
+class RegressionSummary(BaseModel):
+    baseline_id: str | None = None
+    new: list[str] = Field(default_factory=list)
+    fixed: list[str] = Field(default_factory=list)
+    worsened: list[str] = Field(default_factory=list)
+    unchanged: int = 0
+    score_delta: float = 0.0
+
+
+class Report(BaseModel):
+    schema_version: str = "1"
+    id: str
+    target: str
+    created_at: str
+    duration_s: float = 0.0
+    score: float = 100.0
+    grade: str = "A"
+    counts: dict[str, int] = Field(default_factory=dict)
+    gate: GateSummary = Field(default_factory=GateSummary)
+    scanners: list[ScannerRun] = Field(default_factory=list)
+    findings: list[Finding] = Field(default_factory=list)
+    recommendations: list[Recommendation] = Field(default_factory=list)
+    components: list[dict[str, Any]] = Field(default_factory=list)
+    regression: RegressionSummary | None = None
+    notes: list[str] = Field(default_factory=list)
