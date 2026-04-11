@@ -47,5 +47,8 @@ extend-exclude = ["tests/fixtures"]
 select = ["E", "F", "I", "B", "UP"]
 ignore = ["B008"]
 
+[tool.ruff.lint.per-file-ignores]
+"securepipe/reports.py" = ["E501"]  # embedded HTML/CSS template
+
 [tool.bandit]
 exclude_dirs = ["tests", ".venv"]
