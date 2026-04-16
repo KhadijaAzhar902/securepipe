@@ -236,10 +236,14 @@ def scan_history(
         "--all",
         "--no-color",
         "--no-ext-diff",
+        "--no-textconv",
+        "--relative",
         "-p",
         "-U0",
         f"--max-count={opts.max_commits}",
         "--format=@@COMMIT %H",
+        "--",
+        ".",
     )
     if cp.returncode != 0:
         if notes is not None:

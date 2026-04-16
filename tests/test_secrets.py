@@ -101,3 +101,11 @@ def test_history_other_branch_is_covered(tmp_path):
 @pytest.mark.parametrize("line", ["x" * 5000, "=" * 3000, "\ufffd" * 100])
 def test_pathological_lines_are_fast_and_safe(line):
     assert list(sec.scan_text(line, 3.0)) == []
+
+
+def test_scanning_a_subdirectory_only_covers_that_subtree(tmp_path):
+    repo = make_repo(tmp_path / "r")
+    commit(repo, {"top.txt": f"{FAKE_AWS}\n", "sub/in.txt": f"{FAKE_GH}\n"}, "both")
+    commit(repo, {"top.txt": "x\n", "sub/in.txt": "y\n"}, "scrub both")
+    found = list(sec.scan(ctx(repo / "sub")))
+    assert [(f.rule_id, f.file) for f in found] == [("SP-SEC-003", "in.txt")]
