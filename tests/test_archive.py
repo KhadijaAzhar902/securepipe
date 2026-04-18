@@ -58,3 +58,12 @@ def test_zip_bomb_ratio_rejected(tmp_path):
 def test_malformed_archive(tmp_path, junk):
     with pytest.raises(ArchiveError, match="not a valid zip"):
         extract_zip(junk, tmp_path)
+
+
+def test_unextractable_names_become_archive_errors(tmp_path):
+    # '<' and '>' are illegal on Windows, reserved names are illegal there too; on POSIX this
+    # extracts fine, so only assert that nothing other than ArchiveError can escape.
+    try:
+        extract_zip(make_zip({"bad<name>.txt": "x", "NUL.txt": "x", "a/CON": "y"}), tmp_path)
+    except ArchiveError:
+        pass

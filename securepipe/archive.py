@@ -67,14 +67,19 @@ def extract_zip(
         target = (dest / rel).resolve()
         if dest != target and dest not in target.parents:
             raise ArchiveError(f"unsafe path in archive: {info.filename!r}")
-        target.parent.mkdir(parents=True, exist_ok=True)
-        # stream with a hard cap: the header size can lie
-        with zf.open(info) as src, open(target, "wb") as out:
-            remaining = max_file
-            while chunk := src.read(65536):
-                remaining -= len(chunk)
-                if remaining < 0:
-                    raise ArchiveError(f"file too large: {info.filename!r}")
-                out.write(chunk)
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            # stream with a hard cap: the header size can lie
+            with zf.open(info) as src, open(target, "wb") as out:
+                remaining = max_file
+                while chunk := src.read(65536):
+                    remaining -= len(chunk)
+                    if remaining < 0:
+                        raise ArchiveError(f"file too large: {info.filename!r}")
+                    out.write(chunk)
+        except (OSError, zipfile.BadZipFile, RuntimeError, EOFError, ValueError) as exc:
+            if isinstance(exc, ArchiveError):
+                raise
+            raise ArchiveError(f"cannot extract {info.filename!r}: {type(exc).__name__}") from exc
         written += 1
     return written
