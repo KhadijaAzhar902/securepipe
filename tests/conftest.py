@@ -35,3 +35,8 @@ def settings(tmp_path) -> Settings:
 @pytest.fixture
 def client(settings) -> TestClient:
     return TestClient(create_app(settings), raise_server_exceptions=False)
+
+
+def pytest_collection_modifyitems(items):
+    # Browser tests run last so they never share an event loop with async unit tests.
+    items.sort(key=lambda item: "e2e" in item.keywords)
