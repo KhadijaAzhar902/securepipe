@@ -1,0 +1,20 @@
+# Policy used when SecurePipe audits its own repository (see .github/workflows/ci.yml).
+version: 1
+fail_on: high
+min_score: 0
+scanners:
+  dependencies: true
+  secrets: true
+  dockerfile: true
+  workflows: true
+  infrastructure: true
+ignore_paths:
+  - "tests/fixtures/**"   # deliberately vulnerable demo projects
+  - "tests/**"            # test data contains well-known fake credentials
+allowlist:
+  - rule: "SP-DF-009"
+    path: "Dockerfile"
+    reason: "apt lists are removed in the same RUN layer (multi-line command)"
+  - rule: "SP-SEC-001"
+    path: "scripts/load_test.py"
+    reason: "the AWS-documented example key id, used as synthetic load data"

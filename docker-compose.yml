@@ -1,0 +1,22 @@
+services:
+  securepipe:
+    build: .
+    image: securepipe:0.1.0
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      # Set a key to require X-API-Key on every /api call except /api/health.
+      SECUREPIPE_API_KEY: ${SECUREPIPE_API_KEY:-}
+    volumes:
+      - securepipe-data:/data
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped
+
+volumes:
+  securepipe-data:
