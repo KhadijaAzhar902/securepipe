@@ -50,3 +50,12 @@ def test_root_user_explicit():
 
 def test_binary_garbage_does_not_crash():
     assert isinstance(rules("FROM \x00\x01\nRUN \udcff\n"), set)
+
+
+def test_dockerfile_name_matching():
+    from securepipe.scanners.dockerfile import is_dockerfile
+
+    for yes in ("Dockerfile", "dockerfile", "Dockerfile.dev", "api.dockerfile", "Dockerfile.prod"):
+        assert is_dockerfile(yes), yes
+    for no in ("dockerfile.py", "Dockerfile.md", "dockerfile.js", "README", "docker-compose.yml"):
+        assert not is_dockerfile(no), no

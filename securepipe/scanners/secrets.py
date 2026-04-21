@@ -135,6 +135,8 @@ class Hit:
 
 
 def scan_line(line: str, lineno: int, threshold: float) -> Iterator[Hit]:
+    if "securepipe:ignore" in line:
+        return  # explicit, reviewable inline suppression
     if len(line) > 2000:
         line = line[:2000]  # minified/huge lines: bound regex work
     for rule in RULES:

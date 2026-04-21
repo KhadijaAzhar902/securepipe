@@ -109,3 +109,9 @@ def test_scanning_a_subdirectory_only_covers_that_subtree(tmp_path):
     commit(repo, {"top.txt": "x\n", "sub/in.txt": "y\n"}, "scrub both")
     found = list(sec.scan(ctx(repo / "sub")))
     assert [(f.rule_id, f.file) for f in found] == [("SP-SEC-003", "in.txt")]
+
+
+def test_inline_ignore_marker_suppresses_only_that_line(tmp_path):
+    (tmp_path / "a.py").write_text(f'A = "{FAKE_AWS}"  # securepipe:ignore\nB = "{FAKE_AWS}"\n')
+    found = list(sec.scan(ctx(tmp_path, history=False)))
+    assert [f.line for f in found] == [2]

@@ -15,7 +15,7 @@ from pathlib import Path
 from securepipe.engine import run_audit
 from securepipe.policy import Policy
 
-FAKE_AWS = "AKIAIOSFODNN7EXAMPLE"
+FAKE_AWS = "AKIAIOSFODNN7EXAMPLE"  # securepipe:ignore - AWS documented example key
 
 
 def build_history(repo: Path, commits: int) -> None:

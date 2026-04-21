@@ -15,9 +15,29 @@ SECRET_NAME = re.compile(
 PIPE_SHELL = re.compile(r"(curl|wget)\b[^|;&]*\|\s*(sudo\s+)?(ba|z)?sh\b")
 
 
+CODE_SUFFIXES = {
+    ".py",
+    ".js",
+    ".ts",
+    ".md",
+    ".txt",
+    ".json",
+    ".yml",
+    ".yaml",
+    ".toml",
+    ".rst",
+    ".html",
+}
+
+
 def is_dockerfile(name: str) -> bool:
+    """Dockerfile, Dockerfile.<variant>, <name>.dockerfile - but not dockerfile.py and friends."""
     n = name.lower()
-    return n == "dockerfile" or n.startswith("dockerfile.") or n.endswith(".dockerfile")
+    if n == "dockerfile" or n.endswith(".dockerfile"):
+        return True
+    if n.startswith("dockerfile."):
+        return "." + n.rsplit(".", 1)[1] not in CODE_SUFFIXES
+    return False
 
 
 def logical_lines(text: str) -> list[tuple[int, str]]:
