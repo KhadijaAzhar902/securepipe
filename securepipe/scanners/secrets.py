@@ -6,7 +6,10 @@ import hashlib
 import math
 import os
 import re
-import subprocess
+import shutil
+
+# subprocess is only ever used with a fixed argv and an absolute git path, never a shell.
+import subprocess  # nosec B404
 from collections.abc import Iterator
 from dataclasses import dataclass
 
@@ -211,8 +214,11 @@ def scan_working_tree(ctx: Context) -> tuple[list[Finding], set[str]]:
 def _git(root: str, *args: str) -> subprocess.CompletedProcess[bytes]:
     env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
     env.update({"GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0"})
-    return subprocess.run(  # noqa: S603  # nosec B603 - fixed argv, no shell
-        ["git", "-c", "safe.directory=*", "-c", "core.fsmonitor=false", "-C", root, *args],
+    git = shutil.which("git")
+    if git is None:
+        raise FileNotFoundError("git executable not found on PATH")
+    return subprocess.run(  # noqa: S603  # nosec B603
+        [git, "-c", "safe.directory=*", "-c", "core.fsmonitor=false", "-C", root, *args],
         capture_output=True,
         timeout=120,
         env=env,

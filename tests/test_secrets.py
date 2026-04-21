@@ -115,3 +115,11 @@ def test_inline_ignore_marker_suppresses_only_that_line(tmp_path):
     (tmp_path / "a.py").write_text(f'A = "{FAKE_AWS}"  # securepipe:ignore\nB = "{FAKE_AWS}"\n')
     found = list(sec.scan(ctx(tmp_path, history=False)))
     assert [f.line for f in found] == [2]
+
+
+def test_missing_git_binary_degrades_gracefully(tmp_path, monkeypatch):
+    repo = make_repo(tmp_path / "r")
+    commit(repo, {"a.py": f'K="{FAKE_AWS}"\n'}, "one")
+    monkeypatch.setattr("securepipe.scanners.secrets.shutil.which", lambda _: None)
+    found = list(sec.scan(ctx(repo)))
+    assert [f.metadata["source"] for f in found] == ["working-tree"]
