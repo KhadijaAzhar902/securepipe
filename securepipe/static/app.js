@@ -69,7 +69,7 @@ function sevBars(counts) {
   return h("svg", { class: "chart", viewBox: `0 0 ${W} ${SEV.length * rowH + 4}`, role: "img", "aria-label": "Findings by severity", "data-testid": "sev-chart" }, g);
 }
 function trend(rows) {
-  const pts = [...rows].reverse(), W = 700, H = 120, pad = 28;
+  const pts = [...rows].reverse(), W = 1000, H = 130, pad = 30;
   if (pts.length < 2) return h("div", { class: "muted small", text: "Run at least two scans to see the score trend." });
   const x = (i) => pad + (i * (W - pad - 8)) / (pts.length - 1), y = (s) => 8 + (1 - s / 100) * (H - 16);
   const d = pts.map((p, i) => `${i ? "L" : "M"}${x(i).toFixed(1)} ${y(p.score).toFixed(1)}`).join(" ");
@@ -156,7 +156,7 @@ const RENDER = {
     const recs = card("Top remediation priorities", rep.recommendations.length ? h("table", { "data-testid": "recs-table" }, h("tr", {}, ["#", "Action", "Detail", "Score gain"].map((t) => h("th", { text: t }))),
       rep.recommendations.slice(0, 6).map((r) => h("tr", {}, h("td", { text: String(r.priority) }), h("td", { text: r.title }), h("td", { class: "muted", text: r.detail }), h("td", { text: `+${r.impact}` })))) : h("p", { class: "muted", text: "Nothing to fix. 🎉" }));
     const reg = rep.regression && card("Regression vs baseline", h("p", { "data-testid": "regression-summary", text: `${rep.regression.new.length} new · ${rep.regression.fixed.length} fixed · ${rep.regression.worsened.length} worsened · ${rep.regression.unchanged} unchanged · score ${rep.regression.score_delta >= 0 ? "+" : ""}${rep.regression.score_delta}` }));
-    const notes = rep.notes.length && card("Notes", h("ul", {}, rep.notes.map((n) => h("li", { class: "muted", text: n }))));
+    const notes = rep.notes.length > 0 && card("Notes", h("ul", {}, rep.notes.map((n) => h("li", { class: "muted", text: n }))));
     return h("div", { class: "grid" }, h("div", { class: "grid g2" }, card("Risk score", gauge(rep.score, rep.grade), h("div", { class: "muted small", text: `${rep.target} · ${stamp(rep.created_at)} · ${rep.duration_s}s` })), card("Findings by severity", sevBars(c), h("div", { class: "muted small", text: `${c.waived || 0} waived` }))), stats, h("div", { class: "grid g2" }, gate, reg || scanners), reg && scanners, recs, notes);
   },
   async findings() {
@@ -231,9 +231,9 @@ const RENDER = {
     if (!rows.length) return empty("No scans yet", "Run your first audit from New scan.");
     return h("div", { class: "grid" }, card("Risk score trend", trend(rows)), card("Scan history", h("table", { "data-testid": "history-table" }, h("tr", {}, ["Target", "When", "Score", "Findings", "Gate", ""].map((t) => h("th", { text: t }))),
       rows.map((r) => h("tr", { "data-testid": "history-row" }, h("td", { text: r.target }), h("td", { class: "muted", text: stamp(r.created_at) }), h("td", { text: `${r.score} (${r.grade})` }), h("td", { text: String(r.total) }), h("td", {}, pill(r.passed ? "pass" : "fail", r.passed ? "pass" : "fail")),
-        h("td", { class: "row" },
+        h("td", {}, h("div", { class: "row" },
           h("button", { class: "btn sm", "data-testid": "history-open", text: "Open", onclick: async () => { try { selectScan(await api(`/api/scans/${r.id}`)); await go("overview"); } catch (e) { toast(e.message, true); } } }),
-          h("button", { class: "btn sm danger", "data-testid": "history-delete", text: "Delete", onclick: async () => { try { await api(`/api/scans/${r.id}`, { method: "DELETE" }); if (state.scanId === r.id) { state.scan = null; state.scanId = ""; sessionStorage.removeItem("sp_scan"); setScanState(); } toast("Scan deleted"); await go("history"); } catch (e) { toast(e.message, true); } } })))))));
+          h("button", { class: "btn sm danger", "data-testid": "history-delete", text: "Delete", onclick: async () => { try { await api(`/api/scans/${r.id}`, { method: "DELETE" }); if (state.scanId === r.id) { state.scan = null; state.scanId = ""; sessionStorage.removeItem("sp_scan"); setScanState(); } toast("Scan deleted"); await go("history"); } catch (e) { toast(e.message, true); } } }))))))));
   },
 };
 

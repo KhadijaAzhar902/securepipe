@@ -153,7 +153,7 @@ def create_app(settings: Settings | None = None, service: Service | None = None)
                 "severity": by_fp[fp].severity.value,
                 "file": by_fp[fp].file,
             }
-            for fp in fps
+            for fp in sorted(fps, key=lambda x: -by_fp[x].severity.rank if x in by_fp else 0)
             if fp in by_fp
         ]
         return {
